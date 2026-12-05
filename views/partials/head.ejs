@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? `${title} · ` : '' %>Talk review · <%= event.name %></title>
+  <link rel="icon" href="/images/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Space+Grotesk:wght@300..700&display=swap">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="nav-bar">
+      <a class="nav-logo" href="/" aria-label="Talk review home">
+        <img src="/images/logo.svg" alt="Global AI Community" width="158" height="40">
+      </a>
+      <span class="nav-title">Talk review</span>
+      <nav class="nav-actions" aria-label="Account">
+        <% if (reviewer) { %>
+          <a class="nav-link" href="/my-ratings">My ratings</a>
+          <a class="nav-link" href="/dashboard">Dashboard</a>
+          <form method="post" action="/logout" class="inline-form">
+            <button type="submit" class="nav-pill" title="Signed in as <%= reviewer.email %>">
+              <span class="avatar" aria-hidden="true"><%= reviewer.name.trim().charAt(0).toUpperCase() %></span>
+              <span class="nav-pill-text">Sign out</span>
+            </button>
+          </form>
+        <% } else if (isAdmin) { %>
+          <a class="nav-link" href="/admin">Admin</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container breadcrumb-row">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="https://globalai.community/events" rel="noopener">Events</a>
+        <span aria-hidden="true">/</span>
+        <a href="<%= event.url %>" rel="noopener"><%= event.name %></a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Talk review</span>
+      </nav>
+    </div>
+
+    <% if (flash) { %>
+      <div class="container">
+        <div class="alert alert-<%= flash.type %>" role="status"><%= flash.message %></div>
+      </div>
+    <% } %>

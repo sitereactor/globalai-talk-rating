@@ -1,0 +1,70 @@
+<%- include('partials/head') %>
+
+<section class="hero hero-compact">
+  <div class="container hero-inner">
+    <p class="eyebrow">Dashboard</p>
+    <h1>Current ranking</h1>
+    <p class="lede">
+      Average rating per session, from <strong><%= reviewerCount %></strong>
+      reviewer<%= reviewerCount === 1 ? '' : 's' %> who rated every talk. Ratings from reviewers who
+      haven't finished yet are not counted.
+    </p>
+    <nav class="type-nav" aria-label="Session types">
+      <% rankings.forEach((group) => { %>
+        <a class="chip chip-outline" href="#type-<%= group.type.toLowerCase().replace(/\W+/g, '-') %>"><%= group.label %> (<%= group.talks.length %>)</a>
+      <% }) %>
+    </nav>
+  </div>
+</section>
+
+<section class="container section">
+  <% rankings.forEach((group) => { %>
+    <% const isTalks = group.type === 'Talk'; %>
+    <div class="ranking" id="type-<%= group.type.toLowerCase().replace(/\W+/g, '-') %>">
+      <div class="ranking-head">
+        <h2><%= group.label %></h2>
+        <% if (isTalks) { %><span class="chip chip-orange">Top 10 are selected for the conference</span><% } %>
+      </div>
+
+      <% const renderRow = (t, top) => { %>
+        <li class="rank-row<%= top ? ' rank-top' : '' %>">
+          <span class="rank-badge"><%= t.rank %></span>
+          <span class="list-main">
+            <span class="list-title"><%= t.title %></span>
+            <span class="muted small"><%= t.speakers %></span>
+          </span>
+          <span class="rank-score">
+            <% if (t.average != null) { %>
+              <span class="score-big"><%= t.average.toFixed(1) %></span>
+              <span class="stars" aria-hidden="true" style="--pct: <%= (t.average / 5 * 100).toFixed(0) %>%">★★★★★</span>
+              <span class="muted small"><%= t.votes %> rating<%= t.votes === 1 ? '' : 's' %></span>
+            <% } else { %>
+              <span class="muted small">No ratings yet</span>
+            <% } %>
+          </span>
+        </li>
+      <% } %>
+
+      <% if (isTalks) { %>
+        <div class="top10">
+          <p class="top10-label">Top 10</p>
+          <ol class="list-card">
+            <% group.talks.slice(0, 10).forEach((t) => renderRow(t, true)) %>
+          </ol>
+        </div>
+        <% if (group.talks.length > 10) { %>
+          <div class="divider"><span>Below the cut</span></div>
+          <ol class="list-card" start="11">
+            <% group.talks.slice(10).forEach((t) => renderRow(t, false)) %>
+          </ol>
+        <% } %>
+      <% } else { %>
+        <ol class="list-card">
+          <% group.talks.forEach((t) => renderRow(t, false)) %>
+        </ol>
+      <% } %>
+    </div>
+  <% }) %>
+</section>
+
+<%- include('partials/foot') %>

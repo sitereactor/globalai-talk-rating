@@ -1,0 +1,103 @@
+<%- include('partials/head') %>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <p class="eyebrow">Call for speakers · Review</p>
+    <h1>Help pick the talks for <span class="accent">Global AI Conference</span> Copenhagen</h1>
+    <p class="lede">
+      Rate each of the <strong><%= totalTalks %> submitted sessions</strong> on a scale from 1 to 5.
+      The highest rated talks become the Top 10 on the conference agenda.
+    </p>
+    <ul class="meta-list">
+      <li><svg class="meta-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><%= event.date %></li>
+      <li><svg class="meta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><%= event.venue %></li>
+      <li><span class="chip chip-orange">In person</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="container section">
+  <% if (reviewer && progress) { %>
+    <div class="card card-highlight continue-card">
+      <div>
+        <p class="eyebrow">Signed in as <%= reviewer.email %></p>
+        <h2>Welcome back, <%= reviewer.name %></h2>
+        <p class="muted">
+          <% if (progress.finished) { %>
+            You've rated all <%= progress.total %> talks. See the current ranking on the dashboard.
+          <% } else { %>
+            You've rated <%= progress.rated %> of <%= progress.total %> talks.
+          <% } %>
+        </p>
+        <div class="progress" aria-hidden="true"><span style="width: <%= progress.total ? Math.round(progress.rated / progress.total * 100) : 0 %>%"></span></div>
+      </div>
+      <div class="btn-row">
+        <% if (progress.finished) { %>
+          <a class="btn btn-primary" href="/dashboard">View dashboard →</a>
+          <a class="btn btn-secondary" href="/my-ratings">My ratings</a>
+        <% } else { %>
+          <a class="btn btn-primary" href="/rate">Continue rating →</a>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="grid-2">
+    <form class="card" method="post" action="/start" novalidate>
+      <p class="eyebrow">New reviewer</p>
+      <h2>Start rating</h2>
+      <p class="muted">Enter your name and email. You can stop at any time and continue later with your email.</p>
+      <div class="field">
+        <label for="start-name">Name</label>
+        <input class="input<%= start.errors?.name ? ' input-error' : '' %>" id="start-name" name="name" autocomplete="name"
+               value="<%= start.name || '' %>" required maxlength="120"
+               <% if (start.errors?.name) { %>aria-invalid="true" aria-describedby="start-name-error"<% } %>>
+        <% if (start.errors?.name) { %><p class="field-error" id="start-name-error"><%= start.errors.name %></p><% } %>
+      </div>
+      <div class="field">
+        <label for="start-email">Email</label>
+        <input class="input<%= start.errors?.email ? ' input-error' : '' %>" id="start-email" name="email" type="email" autocomplete="email"
+               value="<%= start.email || '' %>" required maxlength="254"
+               <% if (start.errors?.email) { %>aria-invalid="true" aria-describedby="start-email-error"<% } %>>
+        <% if (start.errors?.email) { %><p class="field-error" id="start-email-error"><%= start.errors.email %></p><% } %>
+      </div>
+      <% if (inviteRequired) { %>
+        <div class="field">
+          <label for="start-invite">Invite code</label>
+          <input class="input<%= start.errors?.inviteCode ? ' input-error' : '' %>" id="start-invite" name="inviteCode"
+                 autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="100"
+                 aria-describedby="<%= start.errors?.inviteCode ? 'start-invite-error' : 'start-invite-help' %>"
+                 <% if (start.errors?.inviteCode) { %>aria-invalid="true"<% } %>>
+          <% if (start.errors?.inviteCode) { %>
+            <p class="field-error" id="start-invite-error"><%= start.errors.inviteCode %></p>
+          <% } else { %>
+            <p class="muted small" id="start-invite-help">You'll find it in your invitation from the organisers.</p>
+          <% } %>
+        </div>
+      <% } %>
+      <button class="btn btn-primary" type="submit">Start rating →</button>
+    </form>
+
+    <form class="card card-cream" method="post" action="/resume" novalidate>
+      <p class="eyebrow eyebrow-blue">Returning reviewer</p>
+      <h2>Continue rating</h2>
+      <p class="muted">Already started? Enter the email you used and pick up where you left off.</p>
+      <div class="field">
+        <label for="resume-email">Email</label>
+        <input class="input<%= resume.errors?.email ? ' input-error' : '' %>" id="resume-email" name="email" type="email" autocomplete="email"
+               value="<%= resume.email || '' %>" required maxlength="254"
+               <% if (resume.errors?.email) { %>aria-invalid="true" aria-describedby="resume-email-error"<% } %>>
+        <% if (resume.errors?.email) { %><p class="field-error" id="resume-email-error"><%= resume.errors.email %></p><% } %>
+      </div>
+      <button class="btn btn-secondary" type="submit">Continue →</button>
+    </form>
+  </div>
+
+  <div class="steps">
+    <div class="step"><span class="step-num">1</span><div><h3>Read</h3><p class="muted">One submission at a time: title, speaker and abstract.</p></div></div>
+    <div class="step"><span class="step-num">2</span><div><h3>Rate 1–5</h3><p class="muted">5 is the highest, 1 the lowest. Go back, skip or change ratings any time.</p></div></div>
+    <div class="step"><span class="step-num">3</span><div><h3>See the ranking</h3><p class="muted">Once you've rated every talk, the dashboard shows the current ranking.</p></div></div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

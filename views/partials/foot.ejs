@@ -1,0 +1,19 @@
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <p class="footer-tagline">Built by the community, for the community.</p>
+        <p class="footer-meta"><%= event.name %> · <%= event.date %> · <%= event.venue %></p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://globalai.community/" rel="noopener">Global AI Community</a>
+        <a href="<%= event.url %>" rel="noopener">Conference page</a>
+        <a href="/admin">Organisers</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">© 2018–<%= new Date().getFullYear() %> Global AI Community</div>
+  </footer>
+  <script src="/js/rate.js" defer></script>
+</body>
+</html>

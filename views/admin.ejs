@@ -1,0 +1,45 @@
+<%- include('partials/head') %>
+
+<section class="container section">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Organisers</p>
+      <h1 class="page-title">Reviewer progress</h1>
+      <p class="muted">
+        <%= reviewers.length %> reviewer<%= reviewers.length === 1 ? '' : 's' %> ·
+        <%= finishedCount %> finished · <%= totalTalks %> active talks
+      </p>
+    </div>
+    <form method="post" action="/admin/logout"><button class="btn btn-secondary" type="submit">Log out</button></form>
+  </div>
+
+  <div class="card table-card">
+    <% if (reviewers.length === 0) { %>
+      <p class="muted">No reviewers yet.</p>
+    <% } else { %>
+      <table class="table">
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Progress</th><th>Status</th><th>Last activity (UTC)</th></tr>
+        </thead>
+        <tbody>
+          <% reviewers.forEach((r) => { %>
+            <tr>
+              <td><strong><%= r.name %></strong></td>
+              <td><%= r.email %></td>
+              <td>
+                <div class="progress-cell">
+                  <div class="progress" aria-hidden="true"><span style="width: <%= r.total ? Math.round(r.rated / r.total * 100) : 0 %>%"></span></div>
+                  <span class="small"><%= r.rated %>/<%= r.total %></span>
+                </div>
+              </td>
+              <td><% if (r.finished) { %><span class="chip chip-live">Finished</span><% } else { %><span class="chip chip-warn">In progress</span><% } %></td>
+              <td class="small muted"><%= r.last_seen_at %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

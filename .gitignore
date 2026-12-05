@@ -1,0 +1,43 @@
+# ---- Secrets ----
+# Environment files (SESSION_SECRET, ADMIN_PASSWORD, INVITE_CODE, ...)
+.env
+.env.*
+!.env.example
+# Keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+# Local Claude Code settings
+.claude/settings.local.json
+
+# ---- Databases ----
+# SQLite database (default location: data/ratings.db) incl. WAL/SHM journal files
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.csv
+
+# ---- Dependencies & tooling ----
+node_modules/
+.codegraph/
+coverage/
+.npm/
+
+# ---- Logs ----
+logs/
+*.log
+npm-debug.log*
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp

@@ -1,0 +1,72 @@
+<%- include('partials/head') %>
+
+<% const pct = progress.total ? Math.round(progress.rated / progress.total * 100) : 0; %>
+<section class="container section rate-section">
+  <div class="rate-top">
+    <div>
+      <p class="eyebrow">Talk <%= pos %> of <%= progress.total %></p>
+      <p class="muted small"><%= progress.rated %> of <%= progress.total %> rated<% if (progress.finished) { %> · all done ✓<% } %></p>
+    </div>
+    <a class="btn-link" href="/my-ratings">Overview of my ratings →</a>
+  </div>
+  <div class="progress progress-lg" role="progressbar" aria-label="Rating progress"
+       aria-valuemin="0" aria-valuemax="<%= progress.total %>" aria-valuenow="<%= progress.rated %>">
+    <span style="width: <%= pct %>%"></span>
+  </div>
+
+  <div class="rate-layout">
+  <article class="card talk-card">
+    <div class="talk-tags">
+      <span class="chip chip-blue"><%= talk.session_type %><% if (talk.duration_min) { %> · <%= talk.duration_min %> min<% } %></span>
+      <% if (talk.score != null) { %><span class="chip chip-live">Your rating: <%= talk.score %></span><% } %>
+    </div>
+    <h1 class="talk-title"><%= talk.title %></h1>
+    <p class="talk-speaker">
+      <span class="avatar avatar-lg" aria-hidden="true"><%= talk.speakers.trim().charAt(0).toUpperCase() %></span>
+      <span><span class="muted small block">Speaker</span><strong><%= talk.speakers %></strong></span>
+    </p>
+    <div class="abstract">
+      <% abstract.forEach((block) => { %>
+        <% if (block.type === 'ul') { %>
+          <ul><% block.items.forEach((item) => { %><li><%= item %></li><% }) %></ul>
+        <% } else { %>
+          <p><% block.lines.forEach((line, i) => { %><%= line %><% if (i < block.lines.length - 1) { %><br><% } %><% }) %></p>
+        <% } %>
+      <% }) %>
+    </div>
+  </article>
+
+  <form class="card rating-card" method="post" action="/rate/<%= pos %>" id="rating-form">
+    <%# Default button so that pressing Enter saves instead of going back %>
+    <button class="sr-only" type="submit" name="action" value="save" tabindex="-1" aria-hidden="true">Save</button>
+    <fieldset class="rating">
+      <legend><h2>Your rating</h2><span class="muted small">1 = lowest · 5 = highest</span></legend>
+      <div class="rating-options">
+        <% const labels = { 1: 'Poor', 2: 'Fair', 3: 'Good', 4: 'Very good', 5: 'Excellent' }; %>
+        <% for (let s = 1; s <= 5; s++) { %>
+          <label class="rating-option">
+            <input type="radio" name="score" value="<%= s %>" <%= talk.score === s ? 'checked' : '' %>>
+            <span class="rating-face">
+              <span class="rating-num"><%= s %></span>
+              <span class="rating-label"><%= labels[s] %></span>
+            </span>
+          </label>
+        <% } %>
+      </div>
+    </fieldset>
+    <div class="rating-actions">
+      <button class="btn btn-secondary" type="submit" name="action" value="prev" <%= pos === 1 ? 'disabled' : '' %>>← Previous</button>
+      <span class="spacer"></span>
+      <% if (!progress.finished) { %>
+        <button class="btn btn-link" type="submit" name="action" value="skip" formnovalidate>Skip for now</button>
+      <% } %>
+      <button class="btn btn-primary" type="submit" name="action" value="save">
+        <%= progress.finished ? 'Save rating' : 'Save & next →' %>
+      </button>
+    </div>
+    <p class="muted small kbd-hint">Tip: press <kbd>1</kbd>–<kbd>5</kbd> to rate and <kbd>Enter</kbd> to save.</p>
+  </form>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

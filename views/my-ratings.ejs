@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+
+<section class="container section">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">My ratings</p>
+      <h1 class="page-title">Your progress</h1>
+      <p class="muted">You've rated <strong><%= progress.rated %></strong> of <%= progress.total %> talks. Select a talk to rate it or change your rating.</p>
+    </div>
+    <div class="btn-row">
+      <% if (progress.finished) { %>
+        <a class="btn btn-primary" href="/dashboard">View dashboard →</a>
+      <% } else { %>
+        <a class="btn btn-primary" href="/rate">Continue rating →</a>
+      <% } %>
+    </div>
+  </div>
+  <div class="progress progress-lg" aria-hidden="true">
+    <span style="width: <%= progress.total ? Math.round(progress.rated / progress.total * 100) : 0 %>%"></span>
+  </div>
+
+  <ol class="list-card">
+    <% talks.forEach((t) => { %>
+      <li>
+        <a class="list-row" href="/rate/<%= t.pos %>">
+          <span class="list-pos"><%= t.pos %></span>
+          <span class="list-main">
+            <span class="list-title"><%= t.title %></span>
+            <span class="muted small"><%= t.speakers %> · <%= t.session_type %><% if (t.duration_min) { %> · <%= t.duration_min %> min<% } %></span>
+          </span>
+          <% if (t.score != null) { %>
+            <span class="score-pill" aria-label="Your rating <%= t.score %> of 5"><%= t.score %><span class="muted">/5</span></span>
+          <% } else { %>
+            <span class="chip chip-warn">Not rated</span>
+          <% } %>
+        </a>
+      </li>
+    <% }) %>
+  </ol>
+</section>
+
+<%- include('partials/foot') %>
