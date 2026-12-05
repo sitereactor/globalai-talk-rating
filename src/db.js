@@ -41,6 +41,24 @@ CREATE TABLE IF NOT EXISTS ratings (
 );
 
 CREATE INDEX IF NOT EXISTS idx_ratings_talk ON ratings(talk_id);
+
+-- How many sessions of each type are selected, and whether voting is open
+CREATE TABLE IF NOT EXISTS type_settings (
+  session_type  TEXT PRIMARY KEY,
+  slots         INTEGER NOT NULL DEFAULT 0 CHECK (slots >= 0),
+  voting_open   INTEGER NOT NULL DEFAULT 0,
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS votes (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  reviewer_id   INTEGER NOT NULL REFERENCES reviewers(id) ON DELETE CASCADE,
+  talk_id       INTEGER NOT NULL REFERENCES talks(id) ON DELETE CASCADE,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (reviewer_id, talk_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_votes_talk ON votes(talk_id);
 `;
 
 /**

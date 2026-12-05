@@ -112,7 +112,7 @@ test('full flow: rate, skip, go back, finish, then see the dashboard', async () 
   res = await agent.get('/dashboard');
   assert.equal(res.status, 200);
   assert.match(res.text, /Current ranking/);
-  assert.match(res.text, /Top 10/);
+  assert.doesNotMatch(res.text, /Top 10|Selected for the conference/, 'no selection until a number is set');
   assert.match(res.text, /Lightning talks/);
   assert.match(res.text, /Alpha talk|Beta talk/);
 
@@ -229,4 +229,101 @@ test('without INVITE_CODE configured, sign-up is open and the field is hidden', 
   assert.doesNotMatch(res.text, /name="inviteCode"/);
   res = await request(app).post('/start').type('form').send({ name: 'Open', email: 'open@example.com' });
   assert.equal(res.status, 303);
+});
+
+// ---------- Selection & voting ----------
+
+async function adminAgent(app) {
+  const admin = request.agent(app);
+  await admin.post('/admin/login').type('form').send({ password: 'admin-pw' });
+  return admin;
+}
+
+/** Admin form rows in the order the admin page renders them (Talk, Lightning talk). */
+function selectionForm(rows) {
+  const body = {};
+  rows.forEach(([type, slots, open], i) => {
+    body[`type__${i}`] = type;
+    body[`slots__${i}`] = String(slots);
+    body[`open__${i}`] = open ? 'open' : 'closed';
+  });
+  return body;
+}
+
+async function finishedReviewer(app, name, email, scores) {
+  const agent = await start(app, name, email);
+  for (const p of [1, 2, 3]) await agent.post(`/rate/${p}`).type('form').send({ action: 'save', score: String(scores) });
+  return agent;
+}
+
+test('admin sets a number, reviewers vote, selection is shown, closing makes it final', async () => {
+  const { app, db } = smallApp();
+  const talkId = (title) => db.prepare('SELECT id FROM talks WHERE title = ?').get(title).id;
+  const alpha = talkId('Alpha talk');
+  const beta = talkId('Beta talk');
+  const admin = await adminAgent(app);
+
+  let res = await admin.get('/admin');
+  assert.match(res.text, /Selection &amp; voting/);
+
+  res = await admin.post('/admin/selection').type('form').send(selectionForm([['Talk', 1, true], ['Lightning talk', '', true]]));
+  assert.equal(res.status, 303);
+
+  const jane = await finishedReviewer(app, 'Jane', 'jane@example.com', 4);
+  res = await jane.get('/dashboard');
+  assert.match(res.text, /Selected for the conference \(1\)/);
+  assert.match(res.text, /Voting open/);
+  assert.match(res.text, /Your votes: <strong>0<\/strong> \/ 1/);
+  assert.match(res.text, new RegExp(`action="/votes/${alpha}"`));
+
+  res = await jane.post(`/votes/${beta}`).type('form').send({ action: 'vote' });
+  assert.equal(res.headers.location, `/dashboard#talk-${beta}`);
+
+  // Second vote for Talks is over the limit
+  res = await jane.post(`/votes/${alpha}`).type('form').send({ action: 'vote' });
+  assert.equal(res.headers.location, '/dashboard#type-talk');
+  res = await jane.get('/dashboard');
+  assert.match(res.text, /used all 1 votes for Talks/);
+  // Beta has the vote, so it is selected even though ratings are tied
+  const selectedBlock = res.text.split('Selected for the conference')[1].split('Not selected')[0];
+  assert.match(selectedBlock, /Beta talk/);
+  assert.doesNotMatch(selectedBlock, /Alpha talk/);
+
+  // Unvote and vote for Alpha instead
+  await jane.post(`/votes/${beta}`).type('form').send({ action: 'unvote' });
+  await jane.post(`/votes/${alpha}`).type('form').send({ action: 'vote' });
+  res = await jane.get('/dashboard');
+  assert.match(res.text.split('Selected for the conference')[1].split('Not selected')[0], /Alpha talk/);
+
+  // Lightning talks have no number: no voting there
+  const lightning = talkId('Gamma lightning');
+  res = await jane.post(`/votes/${lightning}`).type('form').send({ action: 'vote' });
+  assert.equal(res.headers.location, '/dashboard#type-lightning-talk');
+
+  // Close voting → final, no vote buttons, votes rejected
+  await admin.post('/admin/selection').type('form').send(selectionForm([['Talk', 1, false], ['Lightning talk', '', true]]));
+  res = await jane.get('/dashboard');
+  assert.match(res.text, /Final selection/);
+  assert.doesNotMatch(res.text, /action="\/votes\//);
+  assert.match(res.text, /Your vote/);
+  res = await jane.post(`/votes/${alpha}`).type('form').send({ action: 'unvote' });
+  assert.equal(res.headers.location, '/dashboard#type-talk');
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM votes').get().n, 1, 'vote frozen');
+
+  // Admin sees the selection
+  res = await admin.get('/admin');
+  assert.match(res.text, /Alpha talk <span class="muted small">· Ann Speaker · 1 vote</);
+});
+
+test('admin selection input is validated and requires admin', async () => {
+  const { app } = smallApp();
+  let res = await request(app).post('/admin/selection').type('form').send(selectionForm([['Talk', 1, true]]));
+  assert.equal(res.headers.location, '/admin/login');
+
+  const admin = await adminAgent(app);
+  for (const bad of [-1, 3, 1.5, 'abc']) {
+    res = await admin.post('/admin/selection').type('form').send(selectionForm([['Talk', bad, true]]));
+    assert.equal(res.status, 422, `slots=${bad}`);
+    assert.match(res.text, /Enter a whole number from 0 to 2/);
+  }
 });

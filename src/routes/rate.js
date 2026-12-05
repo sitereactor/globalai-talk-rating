@@ -3,7 +3,8 @@
 const express = require('express');
 const reviewers = require('../reviewers');
 const { upsertRating, nextUnrated, firstUnrated, isValidScore } = require('../ratings');
-const { rankingsByType, finishedReviewerCount } = require('../rankings');
+const { finishedReviewerCount, typeSlug } = require('../rankings');
+const selection = require('../selection');
 const { formatAbstract } = require('../format');
 
 const router = express.Router();
@@ -109,10 +110,31 @@ router.get('/dashboard', requireReviewer, (req, res) => {
   }
   res.render('dashboard', {
     title: 'Dashboard',
-    rankings: rankingsByType(db),
+    rankings: selection.dashboardData(db, req.reviewer.id),
     reviewerCount: finishedReviewerCount(db),
     progress,
   });
+});
+
+router.post('/votes/:talkId', requireReviewer, (req, res) => {
+  const { db } = req.app.locals;
+  const talkId = Number(req.params.talkId);
+  if (!Number.isInteger(talkId) || talkId < 1) return res.redirect(303, '/dashboard');
+  const action = req.body.action === 'unvote' ? 'unvote' : 'vote';
+  const result = action === 'vote'
+    ? selection.castVote(db, req.reviewer.id, talkId)
+    : selection.removeVote(db, req.reviewer.id, talkId);
+  if (!result.ok) {
+    const talk = db.prepare('SELECT session_type FROM talks WHERE id = ?').get(talkId);
+    if (!talk) {
+      res.flash('error', result.error);
+      return res.redirect(303, '/dashboard');
+    }
+    const slug = typeSlug(talk.session_type);
+    res.flash('error', result.error, `type-${slug}`);
+    return res.redirect(303, `/dashboard#type-${slug}`);
+  }
+  res.redirect(303, `/dashboard#talk-${talkId}`);
 });
 
 module.exports = router;

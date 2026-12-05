@@ -2,8 +2,8 @@
 
 A small Node.js website for rating the call-for-speakers submissions of the
 **Global AI Conference – Copenhagen** (26 January 2027). Reviewers rate every talk from 1 (lowest)
-to 5 (highest). The dashboard shows a ranking for each session type, and the **Top 10 Talks** are
-selected for the conference.
+to 5 (highest). Organisers then set how many sessions of each type to select, and reviewers vote on the
+dashboard to decide the final selection.
 
 ## Getting started
 
@@ -46,7 +46,20 @@ npm start               # http://localhost:3000
 - **Dashboard.** It unlocks once a reviewer has rated every talk. Talks are ranked by **average
   rating**. Only ratings from reviewers who rated every talk count, so every talk is scored by the same
   people. Ties are broken by number of ratings, then by title.
-- **Admin.** `/admin` (password protected) shows each reviewer's progress.
+- **Selection & voting.** On `/admin` the organisers set **how many sessions to select** for each session
+  type (for example 6 Talks).
+  - Setting a number opens voting for that type. Every finished reviewer gets that many votes for the
+    type and uses them with the **Vote** buttons on the dashboard: 1 vote per talk, and a vote can be
+    taken back.
+  - The selection is the talks with the most votes, with ties going to the higher average rating. When few
+    votes have been cast, the remaining places are filled by rating.
+  - The dashboard shows the current selection live, so reviewers can follow along.
+  - If the number is lowered after people have voted, reviewers who are over the new limit are asked to
+    remove votes. Until they do, only their most recent votes count.
+  - Setting a type to **Closed** freezes voting and marks the selection **Final**. Reopening it unfreezes
+    voting. An empty number or 0 turns the feature off for that type.
+- **Admin.** `/admin` (password protected) holds the selection settings with the current selection per
+  type, plus each reviewer's progress.
 
 ## Reset
 
@@ -61,7 +74,8 @@ src/db.js            SQLite schema
 src/importCsv.js     CSV → talks sync
 src/reviewers.js     reviewers, per-reviewer order, progress
 src/ratings.js       saving ratings, next/first unrated talk
-src/rankings.js      dashboard rankings
+src/rankings.js      dashboard rankings (average ratings)
+src/selection.js     sessions to select per type, votes, live/final selection
 src/format.js        abstract formatting (paragraphs/bullets from the CSV export)
 src/routes/          public, rating and admin routes
 views/               EJS templates

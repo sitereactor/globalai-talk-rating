@@ -46,7 +46,7 @@
       </nav>
     </div>
 
-    <% if (flash) { %>
+    <% if (flash && !flash.scope) { %>
       <div class="container">
         <div class="alert alert-<%= flash.type %>" role="status"><%= flash.message %></div>
       </div>

@@ -47,8 +47,9 @@ function createApp(db, config) {
   app.use((req, res, next) => {
     res.locals.flash = req.signedCookies.flash || null;
     if (res.locals.flash) res.clearCookie('flash');
-    res.flash = (type, message) =>
-      res.cookie('flash', { type, message }, { ...app.locals.cookieOptions, maxAge: 60_000 });
+    // `scope` lets a page show the message next to the related content instead of at the top
+    res.flash = (type, message, scope = null) =>
+      res.cookie('flash', { type, message, scope }, { ...app.locals.cookieOptions, maxAge: 60_000 });
     next();
   });
 

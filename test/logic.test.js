@@ -94,7 +94,7 @@ test('rankings: averages from finished reviewers only, grouped by type, with tie
 
   const talks = rankings[0].talks;
   // Alpha and Gamma tie at 4.0 with equal votes → alphabetical; Beta 3.5
-  assert.deepEqual(talks.map((t) => [t.rank, t.title, t.average, t.votes]), [
+  assert.deepEqual(talks.map((t) => [t.rank, t.title, t.average, t.ratingCount]), [
     [1, 'Alpha', 4, 2],
     [2, 'Gamma', 4, 2],
     [3, 'Beta', 3.5, 2],

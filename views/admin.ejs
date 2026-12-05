@@ -4,7 +4,7 @@
   <div class="page-head">
     <div>
       <p class="eyebrow">Organisers</p>
-      <h1 class="page-title">Reviewer progress</h1>
+      <h1 class="page-title">Admin</h1>
       <p class="muted">
         <%= reviewers.length %> reviewer<%= reviewers.length === 1 ? '' : 's' %> ·
         <%= finishedCount %> finished · <%= totalTalks %> active talks
@@ -13,6 +13,63 @@
     <form method="post" action="/admin/logout"><button class="btn btn-secondary" type="submit">Log out</button></form>
   </div>
 
+  <form class="card admin-selection" method="post" action="/admin/selection" novalidate>
+    <div>
+      <h2>Selection &amp; voting</h2>
+      <p class="muted small">
+        Set how many sessions of each type to select. Setting a number opens voting for that type, and every
+        finished reviewer gets that many votes. Close voting to lock the final selection. Leave it empty or set 0 to turn it off.
+      </p>
+    </div>
+    <div class="table-scroll">
+      <table class="table">
+        <thead>
+          <tr><th>Session type</th><th>Sessions to select</th><th>Voting</th><th>Current selection</th></tr>
+        </thead>
+        <tbody>
+          <% types.forEach((g, i) => { %>
+            <% const f = form?.[g.type]; const slotsValue = f ? f.slots : (g.slots || ''); const openValue = f ? f.open : (g.slots ? g.open : true); %>
+            <tr>
+              <td>
+                <input type="hidden" name="type__<%= i %>" value="<%= g.type %>">
+                <strong><%= g.label %></strong>
+                <span class="block muted small"><%= g.talks.length %> active</span>
+              </td>
+              <td>
+                <input class="input input-narrow<%= errors[g.type] ? ' input-error' : '' %>" type="number" min="0" max="<%= g.talks.length %>"
+                       name="slots__<%= i %>" value="<%= slotsValue %>" placeholder="Off" aria-label="Sessions to select for <%= g.label %>"
+                       <% if (errors[g.type]) { %>aria-invalid="true" aria-describedby="slots-error-<%= i %>"<% } %>>
+                <% if (errors[g.type]) { %><p class="field-error" id="slots-error-<%= i %>"><%= errors[g.type] %></p><% } %>
+              </td>
+              <td>
+                <select class="input input-narrow" name="open__<%= i %>" aria-label="Voting for <%= g.label %>">
+                  <option value="open" <%= openValue ? 'selected' : '' %>>Open</option>
+                  <option value="closed" <%= !openValue ? 'selected' : '' %>>Closed (final)</option>
+                </select>
+                <span class="block muted small">
+                  <% if (!g.votingEnabled) { %>Off<% } else if (g.open) { %>Voting open<% } else { %>Final<% } %>
+                </span>
+              </td>
+              <td>
+                <% if (g.votingEnabled) { %>
+                  <ol class="admin-selection-list">
+                    <% g.selection.forEach((t) => { %>
+                      <li><%= t.title %> <span class="muted small">· <%= t.speakers %> · <%= t.voteCount %> vote<%= t.voteCount === 1 ? '' : 's' %></span></li>
+                    <% }) %>
+                  </ol>
+                <% } else { %>
+                  <span class="muted small">No selection</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <div><button class="btn btn-primary" type="submit">Save</button></div>
+  </form>
+
+  <h2 class="section-title">Reviewer progress</h2>
   <div class="card table-card">
     <% if (reviewers.length === 0) { %>
       <p class="muted">No reviewers yet.</p>
